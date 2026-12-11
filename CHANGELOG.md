@@ -6,6 +6,10 @@ Versions up to 0.7.0 were built and used from source only; none was published as
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-11
+
+Agents need no changes: same tools, ports, files and setups. EK Bridge now has a ready-made setup for LM Studio. The client registry stays at **version 4**, so going back to 0.12.0 works by installing its DMG over this one; there, a connection set up as LM Studio keeps working and its Connect tab shows Claude Code's setup until you choose an agent again.
+
 ### Added
 
 - **LM Studio** in Add a Connection and on the Connect tab. LM Studio Bionic adds MCP servers in a form (Settings ▸ MCP ▸ Add custom MCP), so the setup lists the values to type, field by field, and the steps.
