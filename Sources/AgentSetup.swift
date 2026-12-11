@@ -4,8 +4,8 @@ import Foundation
 // snippet is golden-tested in Tests/agent-setup/. No snippet ever holds a token.
 
 enum AgentKind: String, CaseIterable, Identifiable {
-    case claudeCode, claudeDesktop, codex, cursor, vsCode, geminiCLI, devinDesktop, zed, cline,
-         jetBrains, other
+    case claudeCode, claudeDesktop, codex, cursor, vsCode, geminiCLI, lmStudio, devinDesktop, zed,
+         cline, jetBrains, other
 
     var id: String { rawValue }
 }
@@ -136,6 +136,7 @@ extension AgentKind {
         case .cursor: return String(localized: "Cursor")
         case .vsCode: return String(localized: "VS Code (Copilot)")
         case .geminiCLI: return String(localized: "Gemini CLI")
+        case .lmStudio: return String(localized: "LM Studio")
         case .devinDesktop: return String(localized: "Devin Desktop")
         case .zed: return String(localized: "Zed")
         case .cline: return String(localized: "Cline")
@@ -148,7 +149,7 @@ extension AgentKind {
     var methods: [SetupMethod] {
         switch self {
         case .claudeCode, .other: return [.directHTTP, .launcher]
-        case .codex, .cursor, .vsCode, .geminiCLI, .devinDesktop: return [.launcher, .directHTTP]
+        case .codex, .cursor, .vsCode, .geminiCLI, .lmStudio, .devinDesktop: return [.launcher, .directHTTP]
         case .claudeDesktop, .zed, .cline, .jetBrains: return [.launcher]
         }
     }
@@ -176,6 +177,11 @@ extension AgentKind {
             return String(localized: """
                 Servers that prompt for input aren't sent to VS Code's Agent Host, so the launcher \
                 works in more places.
+                """)
+        case .lmStudio:
+            return String(localized: """
+                LM Studio keeps an access token in its own settings, so the launcher, which needs \
+                no token there, is recommended.
                 """)
         case .zed:
             return String(localized: """
@@ -337,6 +343,46 @@ extension AgentKind {
                 ],
                 needsLiteralToken: true, skipsListenerCheck: true)
 
+        // LM Studio Bionic has a form (Settings ▸ MCP ▸ Add custom MCP), checked on 1.2.6;
+        // the classic app has an mcp.json in Cursor's notation.
+        case (.lmStudio, .launcher):
+            let lines = [
+                (String(localized: "Name"), c.serverKey),
+                (String(localized: "Connection"), String(localized: "On this computer")),
+                (String(localized: "Command"), c.launcherPath),
+                (String(localized: "Argument 1"), "--client"),
+                (String(localized: "Argument 2"), c.clientID),
+            ]
+            return SetupSnippet(
+                kind: .values, text: lines.map { "\($0.0): \($0.1)" }.joined(separator: "\n"),
+                steps: [
+                    Self.lmStudioOpenStep,
+                    String(localized: "Type the name, choose On this computer, and paste the command."),
+                    String(localized: """
+                        Turn on Show advanced options, click Add argument twice, and paste the two \
+                        arguments.
+                        """),
+                    Self.lmStudioAddStep,
+                ],
+                extraSnippets: [(String(localized: "Or in the classic LM Studio app (Program ▸ Install ▸ Edit mcp.json)"),
+                                 .json, servers(stdio))])
+        case (.lmStudio, _):
+            let lines = [
+                (String(localized: "Name"), c.serverKey),
+                (String(localized: "Connection"), String(localized: "Web address")),
+                (String(localized: "Server address"), c.url),
+                (String(localized: "Authentication"), String(localized: "Access token")),
+            ]
+            return SetupSnippet(
+                kind: .values, text: lines.map { "\($0.0): \($0.1)" }.joined(separator: "\n"),
+                steps: [
+                    Self.lmStudioOpenStep,
+                    String(localized: "Type the name, choose Web address, and paste the server address."),
+                    String(localized: "Choose Access token and paste the token from Copy Token…."),
+                    Self.lmStudioAddStep,
+                ],
+                needsLiteralToken: true, skipsListenerCheck: true)
+
         case (.devinDesktop, _):
             // `${file:}` works because the token file holds the bare token (§6.3).
             let entry: [(String, SetupJSON)] = method == .launcher ? stdio : [
@@ -401,6 +447,14 @@ extension AgentKind {
                 ],
                 needsLiteralToken: true, skipsListenerCheck: true)
         }
+    }
+
+    private static var lmStudioOpenStep: String {
+        String(localized: "In LM Studio Bionic, open Settings ▸ MCP and click Add custom MCP.")
+    }
+
+    private static var lmStudioAddStep: String {
+        String(localized: "Click Add MCP. LM Studio shows the server as Connected.")
     }
 
     private static var claudeCodeStep: String {

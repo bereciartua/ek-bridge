@@ -38,6 +38,12 @@ enum AgentDetection {
                               paths: ["/Applications/Visual Studio Code.app",
                                       "~/Applications/Visual Studio Code.app"])
         case .geminiCLI: Signals(paths: ["~/.gemini"], executable: "gemini")
+        // Bionic's ID was checked on 1.2.6; the classic app's comes from its documentation.
+        // Both keep their data in ~/.lmstudio.
+        case .lmStudio: Signals(bundleIDs: ["ai.elementlabs.bionic", "ai.elementlabs.lmstudio"],
+                                paths: ["/Applications/Bionic.app", "~/Applications/Bionic.app",
+                                        "/Applications/LM Studio.app", "~/Applications/LM Studio.app",
+                                        "~/.lmstudio"])
         // Devin Desktop's bundle ID isn't confirmed, so only its config folder counts.
         case .devinDesktop: Signals(paths: ["~/.config/devin"])
         case .zed: Signals(bundleIDs: ["dev.zed.Zed"],

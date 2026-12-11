@@ -166,6 +166,33 @@ Direct HTTP, with `EK_BRIDGE_TOKEN` set in the environment Gemini CLI starts fro
 {"mcpServers":{"ek-bridge":{"httpUrl":"http://127.0.0.1:47615/mcp","headers":{"Authorization":"Bearer $EK_BRIDGE_TOKEN"},"timeout":60000}}}
 ```
 
+#### LM Studio
+
+LM Studio Bionic is set up in a form, so the Connect tab shows the values to type instead of a file. Recommended: launcher. In LM Studio Bionic, open **Settings ▸ MCP** and click **Add custom MCP**. Type the name, choose **On this computer** and paste the command. Turn on **Show advanced options**, click **Add argument** twice and paste the two arguments. Click **Add MCP**; LM Studio shows the server as **Connected**. Checked on Bionic 1.2.6.
+
+```text
+Name: ek-bridge
+Connection: On this computer
+Command: /Applications/EKBridge.app/Contents/MacOS/bridge-mcp
+Argument 1: --client
+Argument 2: 3f1c2b7e-8a41-4d0c-9a8e-5b6f1d2e9a1c
+```
+
+In the classic LM Studio app, open the **Program** tab, click **Install ▸ Edit mcp.json**, and add the `ek-bridge` entry under `mcpServers`:
+
+```json
+{"mcpServers":{"ek-bridge":{"command":"/Applications/EKBridge.app/Contents/MacOS/bridge-mcp","args":["--client","3f1c2b7e-8a41-4d0c-9a8e-5b6f1d2e9a1c"]}}}
+```
+
+Direct HTTP: choose **Web address**, paste the server address, choose **Access token** and paste the token from **Copy Token…**. LM Studio keeps that token in its own settings, and nothing checks the listener first:
+
+```text
+Name: ek-bridge
+Connection: Web address
+Server address: http://127.0.0.1:47615/mcp
+Authentication: Access token
+```
+
 #### Devin Desktop
 
 Recommended: launcher. Open `~/.config/devin/mcp_config.json`, add the `ek-bridge` entry under `mcpServers`, and restart Devin Desktop.

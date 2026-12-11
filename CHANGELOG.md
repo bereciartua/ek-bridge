@@ -6,6 +6,14 @@ Versions up to 0.7.0 were built and used from source only; none was published as
 
 ## [Unreleased]
 
+### Added
+
+- **LM Studio** in Add a Connection and on the Connect tab. LM Studio Bionic adds MCP servers in a form (Settings ▸ MCP ▸ Add custom MCP), so the setup lists the values to type, field by field, and the steps.
+  - Recommended: the launcher (**On this computer**, the command and its two arguments), which needs no token in LM Studio.
+  - Or direct HTTP (**Web address**, with the token from **Copy Token…** as the access token).
+  - For the classic LM Studio app, the same entry for its `mcp.json`.
+  - EK Bridge marks LM Studio **Installed** when it finds Bionic, the classic app or `~/.lmstudio`.
+
 ## [0.12.0] - 2026-10-20
 
 Agents need no changes: same tools, ports, files and setups. EK Bridge can now stay light or dark whatever macOS uses, and Remote Access offers to move a Tailscale Funnel setup on port 8443 or 10000 to 443, the only port claude.ai and ChatGPT connect to. The client registry stays at **version 4**, so going back to 0.11.4 works by installing its DMG over this one.

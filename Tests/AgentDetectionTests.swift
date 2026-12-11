@@ -25,6 +25,11 @@ struct AgentDetectionTests {
         precondition(AgentDetection.installed(folders) == [.claudeCode, .codex, .geminiCLI, .devinDesktop, .cursor])
         precondition(AgentDetection.installed(probe(files: ["/Applications/Claude.app"])) == [.claudeDesktop])
         precondition(AgentDetection.installed(probe(files: [home + "/Applications/Zed.app"])) == [.zed])
+        // LM Studio: the Bionic app, the classic app, or the data folder both share.
+        for id in ["ai.elementlabs.bionic", "ai.elementlabs.lmstudio"] {
+            precondition(AgentDetection.installed(probe(apps: [id: "/Applications/Bionic.app"])) == [.lmStudio])
+        }
+        precondition(AgentDetection.installed(probe(files: [home + "/.lmstudio"])) == [.lmStudio])
         // A folder with the right name elsewhere doesn't count.
         precondition(AgentDetection.installed(probe(files: ["/Users/other/.claude", "/.codex"])).isEmpty)
         // Command-line tools on the PATH a login shell sees.

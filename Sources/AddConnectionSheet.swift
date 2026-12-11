@@ -48,6 +48,7 @@ extension AgentKind {
         case .cursor: "Cu"
         case .vsCode: "VS"
         case .geminiCLI: "Ge"
+        case .lmStudio: "LM"
         case .devinDesktop: "Dv"
         case .zed: "Ze"
         case .cline: "Cl"
@@ -64,6 +65,7 @@ extension AgentKind {
         case .cursor: Color(white: 0.15)
         case .vsCode: Color(red: 0.12, green: 0.44, blue: 0.92)
         case .geminiCLI: Color(red: 0.31, green: 0.50, blue: 0.94)
+        case .lmStudio: Color(red: 0.47, green: 0.22, blue: 0.78)
         case .devinDesktop: Color(red: 0.12, green: 0.55, blue: 0.53)
         case .zed: Color(red: 0.33, green: 0.30, blue: 0.75)
         case .cline: Color(red: 0.29, green: 0.33, blue: 0.40)
