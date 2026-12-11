@@ -169,6 +169,7 @@ struct AgentSetupCard: View {
         case (.directHTTP, .claudeCode), (.directHTTP, .devinDesktop):
             name = String(localized: "Direct HTTP, token read from file")
         case (.directHTTP, .vsCode): name = String(localized: "Direct HTTP, token typed into VS Code")
+        case (.directHTTP, .lmStudio): name = String(localized: "Direct HTTP, token pasted into LM Studio")
         case (.directHTTP, _): name = String(localized: "Direct HTTP, token in an environment variable")
         }
         return option == agent.recommended ? String(localized: "Recommended: \(name.lowercasedFirst)") : name
@@ -332,7 +333,9 @@ struct SnippetView: View {
     private var heading: String {
         switch snippet.kind {
         case .shellCommand: String(localized: "Run in Terminal")
-        case .values: String(localized: "Values for your agent")
+        case .values:
+            agent == .other ? String(localized: "Values for your agent")
+                            : String(localized: "Values for \(agent.displayName)")
         case .json, .toml:
             snippet.destination.map { String(localized: "Add to \($0)") } ?? String(localized: "Add to the agent's settings")
         }

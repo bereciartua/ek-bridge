@@ -94,7 +94,7 @@ struct AgentSetupTests {
     }
 
     static func catalog() {
-        precondition(AgentKind.allCases.count == 11)
+        precondition(AgentKind.allCases.count == 12)
         for agent in AgentKind.allCases {
             precondition(agent.methods.contains(agent.recommended), "\(agent)")
             precondition(Set(agent.methods).count == agent.methods.count, "\(agent)")
@@ -107,13 +107,27 @@ struct AgentSetupTests {
         precondition(AgentKind.other.snippet(.launcher, placeholders).text
                      == AgentKind.other.snippet(.directHTTP, placeholders).text)
         precondition(AgentKind.claudeDesktop.footnote != nil && AgentKind.claudeCode.footnote == nil)
+        // LM Studio is set up in a form: the values line by line, the launcher first and
+        // without a token; the classic app's mcp.json as the extra snippet.
+        let lmStudio = AgentKind.lmStudio.snippet(.launcher, placeholders)
+        precondition(AgentKind.lmStudio.recommended == .launcher && lmStudio.kind == .values)
+        precondition(lmStudio.text.components(separatedBy: "\n") == [
+            "Name: ek-bridge", "Connection: On this computer",
+            "Command: \(placeholders.launcherPath)", "Argument 1: --client", "Argument 2: \(clientID)",
+        ])
+        precondition(lmStudio.extraSnippets.map(\.kind) == [.json] && lmStudio.destination == nil)
+        let lmStudioHTTP = AgentKind.lmStudio.snippet(.directHTTP, placeholders)
+        precondition(lmStudioHTTP.text.contains("Server address: \(url)")
+                     && lmStudioHTTP.steps.contains { $0.contains("Copy Token…") }
+                     && lmStudioHTTP.extraSnippets.isEmpty)
         precondition(AgentSetup.cloudFootnote.contains("can't reach"))
         // A method the agent doesn't offer falls back to the recommended one.
         precondition(AgentKind.zed.snippet(.directHTTP, placeholders).text
                      == AgentKind.zed.snippet(.launcher, placeholders).text)
 
         let literal: Set<String> = ["codex.directHTTP", "cursor.directHTTP", "vsCode.directHTTP",
-                                    "geminiCLI.directHTTP", "other.directHTTP", "other.launcher"]
+                                    "geminiCLI.directHTTP", "lmStudio.directHTTP", "other.directHTTP",
+                                    "other.launcher"]
         let unverified = literal.union(["devinDesktop.directHTTP"])
         for (agent, method, snippet) in all(placeholders) {
             let key = "\(agent.rawValue).\(method.rawValue)"

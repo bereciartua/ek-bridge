@@ -2444,6 +2444,11 @@ final class SnapshotReview {
                 self.model.agentChoice[UIReview.claudeID] = .other
                 return main
             }
+            // LM Studio is set up in a form, so its setup is a list of values.
+            step("client-connect-lm-studio") {
+                self.model.agentChoice[UIReview.claudeID] = .lmStudio
+                return main
+            }
             step("client-connect-cli") {
                 self.model.agentChoice[UIReview.claudeID] = .claudeCode
                 self.model.navigate(to: .client(UIReview.briefingID))

@@ -1,0 +1,4 @@
+Name: ek-bridge
+Connection: Web address
+Server address: http://127.0.0.1:47615/mcp
+Authentication: Access token
